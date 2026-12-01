@@ -67,6 +67,9 @@ export async function login(req, res, next) {
   if (!email || typeof password !== "string") {
     return res.status(400).json({ message: "Email and password are required" });
   }
+  if (email.length > 254 || password.length > 128 || Buffer.byteLength(password, "utf8") > 72) {
+    return res.status(400).json({ message: "Enter valid sign-in credentials" });
+  }
 
   try {
     const user = await User.findOne({ email }).select("+password");

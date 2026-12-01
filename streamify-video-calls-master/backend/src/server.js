@@ -47,7 +47,9 @@ app.use(
       if (!origin || allowedOrigins.has(origin.replace(/\/$/, ""))) {
         return callback(null, true);
       }
-      return callback(new Error("Origin is not allowed"));
+      const error = new Error("Origin is not allowed");
+      error.status = 403;
+      return callback(error);
     },
     credentials: true,
   })
@@ -59,6 +61,9 @@ app.use(cookieParser());
 app.use((req, res, next) => {
   if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
     const origin = req.get("origin");
+    if (production && !origin) {
+      return res.status(403).json({ message: "Request origin is required" });
+    }
     if (origin && !allowedOrigins.has(origin.replace(/\/$/, ""))) {
       return res.status(403).json({ message: "Request origin is not allowed" });
     }
