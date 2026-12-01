@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
-import { BellIcon, HomeIcon, ShipWheelIcon, UsersIcon } from "lucide-react";
+import { BellIcon, HomeIcon, MessagesSquare, ShieldCheck, ShipWheelIcon, UsersIcon } from "lucide-react";
 
 const Sidebar = () => {
   const { authUser } = useAuthUser();
@@ -48,6 +48,28 @@ const Sidebar = () => {
           <BellIcon className="size-5 text-base-content opacity-70" />
           <span>Notifications</span>
         </Link>
+
+        <Link
+          to="/groups"
+          className={`btn btn-ghost justify-start w-full gap-3 px-3 normal-case ${
+            currentPath.startsWith("/groups") ? "btn-active" : ""
+          }`}
+        >
+          <MessagesSquare className="size-5 text-base-content opacity-70" />
+          <span>Group channels</span>
+        </Link>
+
+        {authUser?.isAdmin && (
+          <Link
+            to="/admin"
+            className={`btn btn-ghost justify-start w-full gap-3 px-3 normal-case ${
+              currentPath.startsWith("/admin") ? "btn-active" : ""
+            }`}
+          >
+            <ShieldCheck className="size-5 text-base-content opacity-70" />
+            <span>Admin console</span>
+          </Link>
+        )}
       </nav>
 
       {/* USER PROFILE SECTION */}

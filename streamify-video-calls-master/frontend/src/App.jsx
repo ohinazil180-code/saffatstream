@@ -8,6 +8,8 @@ const NotificationsPage = lazy(() => import("./pages/NotificationsPage.jsx"));
 const CallPage = lazy(() => import("./pages/CallPage.jsx"));
 const ChatPage = lazy(() => import("./pages/ChatPage.jsx"));
 const OnboardingPage = lazy(() => import("./pages/OnboardingPage.jsx"));
+const GroupChatPage = lazy(() => import("./pages/GroupChatPage.jsx"));
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
 import { Toaster } from "react-hot-toast";
 import { RefreshCw, ShipWheelIcon } from "lucide-react";
@@ -26,6 +28,7 @@ const App = () => {
 
   if (isLoading) return <PageLoader />;
   if (authError) {
+    const isSuspended = authError.response?.data?.code === "ACCOUNT_SUSPENDED";
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#101b19] px-5 py-12 text-[#f4f7f5]">
         <section className="w-full max-w-lg rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-2xl shadow-black/20 sm:p-10" role="alert">
@@ -36,11 +39,15 @@ const App = () => {
             <span className="text-xl font-semibold tracking-tight">Streamify</span>
           </div>
           <span className="inline-flex rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1 text-xs font-medium text-amber-200">
-            API connection unavailable
+            {isSuspended ? "Account access paused" : "API connection unavailable"}
           </span>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">Your conversations are waiting.</h1>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
+            {isSuspended ? "Your account is suspended." : "Your conversations are waiting."}
+          </h1>
           <p className="mt-4 leading-7 text-white/65">
-            Streamify could not reach its account service. Check that the API is deployed and its URL is configured, then retry.
+            {isSuspended
+              ? "Contact the Streamify administrator if you believe this is a mistake."
+              : "Streamify could not reach its account service. Check that the API is deployed and its URL is configured, then retry."}
           </p>
           <button
             type="button"
@@ -116,6 +123,24 @@ const App = () => {
             ) : (
               <Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />
             )
+          }
+        />
+        <Route
+          path="/groups"
+          element={
+            isAuthenticated && isOnboarded ? (
+              <Layout showSidebar={false}><GroupChatPage /></Layout>
+            ) : (
+              <Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />
+            )
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            !isAuthenticated ? <Navigate to="/login" /> : !isOnboarded ? <Navigate to="/onboarding" /> : authUser?.isAdmin ? (
+              <Layout showSidebar={true}><AdminPage /></Layout>
+            ) : <Navigate to="/" replace />
           }
         />
 

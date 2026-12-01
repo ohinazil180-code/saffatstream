@@ -9,8 +9,11 @@ export const protectRoute = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY, {
       algorithms: ["HS256"],
     });
-    const user = await User.findById(decoded.userId);
+    const user = await User.findById(decoded.userId).select("+isAdmin");
     if (!user) return res.status(401).json({ message: "Session is no longer valid" });
+    if (user.isSuspended) {
+      return res.status(403).json({ code: "ACCOUNT_SUSPENDED", message: "This account is suspended" });
+    }
 
     req.user = user;
     return next();

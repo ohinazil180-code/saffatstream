@@ -4,24 +4,27 @@
 
 .str-chat__channel {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(to bottom, #c9e8c9, #b7e7bb);
+  align-items: stretch;
+  justify-content: stretch;
+  min-height: 0;
   height: 100%;
+  background: var(--fallback-b1, #10221c);
 }
 
 .str-chat__container {
-  max-width: 1200px;
   width: 100%;
-  height: 80% !important;
-  margin: 0 auto !important;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  max-width: none;
+  height: 100% !important;
+  margin: 0 !important;
   overflow: hidden;
+  border-radius: 0;
+  background: var(--fallback-b1, #10221c);
+  box-shadow: none;
 }
 
 .str-chat__list {
-  background-color: #ffffff;
+  min-height: 0;
+  background: transparent;
   padding: 12px;
 }
 
@@ -30,5 +33,20 @@
 }
 
 .str-chat__message-input {
-  border-top: 1px solid #ddd;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.str-chat__typing-indicator {
+  animation: streamify-typing-in 180ms ease-out both;
+}
+
+@keyframes streamify-typing-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .str-chat__typing-indicator {
+    animation: none;
+  }
 }

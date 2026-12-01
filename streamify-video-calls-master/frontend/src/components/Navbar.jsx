@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
-import { BellIcon, LogOutIcon, ShipWheelIcon } from "lucide-react";
+import { BellIcon, LogOutIcon, MessagesSquare, ShieldCheck, ShipWheelIcon } from "lucide-react";
 import ThemeSelector from "./ThemeSelector";
 import useLogout from "../hooks/useLogout";
 
@@ -33,11 +33,17 @@ const Navbar = () => {
             </div>
           )}
 
-          <div className="flex items-center gap-3 sm:gap-4 ml-auto">
-            <Link to={"/notifications"}>
-              <button className="btn btn-ghost btn-circle">
-                <BellIcon className="h-6 w-6 text-base-content opacity-70" />
-              </button>
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <Link to="/groups" className="btn btn-ghost btn-circle" aria-label="Group channels" title="Group channels">
+              <MessagesSquare className="size-5 text-base-content opacity-70" />
+            </Link>
+            {authUser?.isAdmin && (
+              <Link to="/admin" className="btn btn-ghost btn-circle" aria-label="Admin console" title="Admin console">
+                <ShieldCheck className="size-5 text-base-content opacity-70" />
+              </Link>
+            )}
+            <Link to="/notifications" className="btn btn-ghost btn-circle" aria-label="Notifications" title="Notifications">
+              <BellIcon className="size-5 text-base-content opacity-70" />
             </Link>
           </div>
 

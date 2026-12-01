@@ -68,3 +68,28 @@ export async function createVideoCall(friendId) {
   const response = await axiosInstance.post(`/chat/call/${friendId}`);
   return response.data;
 }
+
+export async function getAdminOverview() {
+  const response = await axiosInstance.get("/admin/overview");
+  return response.data;
+}
+
+export async function getAdminUsers({ q = "", page = 1 } = {}) {
+  const response = await axiosInstance.get("/admin/users", { params: { q, page } });
+  return response.data;
+}
+
+export async function setUserSuspension({ userId, suspended }) {
+  const response = await axiosInstance.patch(`/admin/users/${userId}/suspension`, { suspended });
+  return response.data;
+}
+
+export async function createGroup({ name, memberIds }) {
+  const response = await axiosInstance.post("/chat/groups", { name, memberIds });
+  return response.data;
+}
+
+export async function createGroupVideoCall(channelId) {
+  const response = await axiosInstance.post("/chat/groups/call", { channelId });
+  return response.data;
+}

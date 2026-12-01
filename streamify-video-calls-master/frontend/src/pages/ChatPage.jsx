@@ -10,6 +10,7 @@ import {
   MessageComposer,
   MessageList,
   Thread,
+  TypingIndicator,
 } from "stream-chat-react";
 import "stream-chat-react/dist/css/index.css";
 import { StreamChat } from "stream-chat";
@@ -120,7 +121,7 @@ const ChatPage = () => {
   }
 
   return (
-    <div className="h-[93vh]">
+    <div className="h-[calc(100dvh-4rem)] min-h-[32rem]">
       <Chat client={chatClient}>
         <Channel channel={channel}>
           <div className="relative flex h-full w-full flex-col">
@@ -129,7 +130,8 @@ const ChatPage = () => {
             <div className="min-h-0 flex-1">
               <MessageList />
             </div>
-            <MessageComposer />
+            <TypingIndicator />
+            <MessageComposer audioRecordingEnabled />
           </div>
           <Thread />
         </Channel>

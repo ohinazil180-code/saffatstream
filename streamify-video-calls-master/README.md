@@ -4,7 +4,7 @@ A language-exchange app with real-time chat and video calling. The frontend is V
 
 ## Required configuration
 
-Backend (`backend/.env`): `MONGODB_URI`, `STREAM_API_KEY`, `STREAM_API_SECRET`, `JWT_SECRET_KEY` (at least 32 characters), `CLIENT_URL`, `NODE_ENV`, and optionally `PORT`.
+Backend (`backend/.env`): `MONGODB_URI`, `STREAM_API_KEY`, `STREAM_API_SECRET`, `JWT_SECRET_KEY` (at least 32 characters), `CLIENT_URL`, `NODE_ENV`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 12 characters), and optionally `ADMIN_NAME` and `PORT`. The admin account is provisioned from these server-only values; if that email already has an account, the configured password must match before admin access is granted. Never expose admin credentials to the frontend.
 
 Frontend (`frontend/.env`): `VITE_STREAM_API_KEY` and `VITE_API_URL` (the API origin, without `/api`). Never put `STREAM_API_SECRET` or `JWT_SECRET_KEY` in a `VITE_` variable or frontend code.
 

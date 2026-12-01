@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import User from "../models/User.js";
-import { createVideoCall, generateStreamToken, upsertStreamUser } from "../lib/stream.js";
+import { createGroupChannel, createGroupVideoCall, createVideoCall, generateStreamToken, upsertStreamUser } from "../lib/stream.js";
 
 export async function getStreamToken(req, res, next) {
   try {
@@ -29,6 +29,51 @@ export async function startVideoCall(req, res, next) {
     const friend = await User.findById(friendId).select("_id fullName profilePic");
     if (!friend) return res.status(404).json({ message: "Call participant not found" });
     const callId = await createVideoCall(req.user, friend);
+    return res.status(201).json({ callId });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function createGroup(req, res, next) {
+  const name = String(req.body?.name || "").trim();
+  const requestedIds = req.body?.memberIds;
+  if (name.length < 2 || name.length > 60) {
+    return res.status(400).json({ message: "Group names must be 2–60 characters long" });
+  }
+  if (!Array.isArray(requestedIds) || requestedIds.length < 2 || requestedIds.length > 19) {
+    return res.status(400).json({ message: "Choose between 2 and 19 friends for a group" });
+  }
+
+  const memberIds = [...new Set(requestedIds.map((id) => String(id)))];
+  if (memberIds.length !== requestedIds.length || memberIds.some((id) => !mongoose.isValidObjectId(id))) {
+    return res.status(400).json({ message: "Choose valid, unique group members" });
+  }
+  const friendIds = new Set(req.user.friends.map((id) => String(id)));
+  if (memberIds.some((id) => !friendIds.has(id))) {
+    return res.status(403).json({ message: "Groups can include your friends only" });
+  }
+
+  try {
+    const members = await User.find({ _id: { $in: memberIds }, isSuspended: false })
+      .select("_id fullName profilePic");
+    if (members.length !== memberIds.length) {
+      return res.status(404).json({ message: "One or more group members are unavailable" });
+    }
+    const channelId = await createGroupChannel({ creator: req.user, members, name });
+    return res.status(201).json({ channelId });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function startGroupVideoCall(req, res, next) {
+  const channelId = String(req.body?.channelId || "");
+  if (!/^[a-f0-9-]{36}$/i.test(channelId)) {
+    return res.status(400).json({ message: "Invalid group channel" });
+  }
+  try {
+    const callId = await createGroupVideoCall({ userId: req.user._id, channelId });
     return res.status(201).json({ callId });
   } catch (error) {
     return next(error);

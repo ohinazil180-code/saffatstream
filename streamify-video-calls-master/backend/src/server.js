@@ -10,6 +10,8 @@ import { connectDB } from "./lib/db.js";
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import chatRoutes from "./routes/chat.route.js";
+import adminRoutes from "./routes/admin.route.js";
+import { provisionAdminAccount } from "./lib/admin-bootstrap.js";
 import User from "./models/User.js";
 import FriendRequest from "./models/FriendRequest.js";
 
@@ -86,7 +88,9 @@ app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/signup", authLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/chat/groups", rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false }));
 app.use("/api/chat", chatRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ message: "API endpoint not found" });
@@ -125,6 +129,7 @@ if (production && !process.env.CLIENT_URL) {
 
 await connectDB();
 await Promise.all([User.init(), FriendRequest.init()]);
+await provisionAdminAccount();
 app.listen(port, "0.0.0.0", () => {
   console.log(`API server listening on port ${port}`);
 });
