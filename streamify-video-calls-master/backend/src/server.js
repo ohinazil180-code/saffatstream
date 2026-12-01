@@ -87,6 +87,7 @@ const authLimiter = rateLimit({
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/signup", authLimiter);
 app.use("/api/auth", authRoutes);
+app.use("/api/users/profile-picture", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-8", legacyHeaders: false }));
 app.use("/api/users", userRoutes);
 app.use("/api/chat/groups", rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false }));
 app.use("/api/chat", chatRoutes);
@@ -112,7 +113,7 @@ app.use((error, _req, res, _next) => {
   });
 });
 
-const requiredVariables = ["MONGODB_URI", "JWT_SECRET_KEY", "STREAM_API_KEY", "STREAM_API_SECRET"];
+const requiredVariables = ["MONGODB_URI", "JWT_SECRET_KEY", "STREAM_API_KEY", "STREAM_API_SECRET", "BLOB_READ_WRITE_TOKEN"];
 const missingVariables = requiredVariables.filter((key) => !process.env[key]);
 if (missingVariables.length) {
   console.error(`Missing required environment variables: ${missingVariables.join(", ")}`);

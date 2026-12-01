@@ -4,6 +4,14 @@ import bcrypt from "bcryptjs";
 const userSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: true, trim: true, maxlength: 80 },
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      minlength: 3,
+      maxlength: 24,
+      match: /^[a-z0-9_]+$/,
+    },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
     password: { type: String, required: true, minlength: 12, maxlength: 128, select: false },
     bio: { type: String, default: "", maxlength: 500 },
@@ -37,6 +45,11 @@ userSchema.pre("save", async function () {
 userSchema.methods.matchPassword = function (enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };
+
+userSchema.index(
+  { username: 1 },
+  { unique: true, partialFilterExpression: { username: { $type: "string" } } }
+);
 
 const User = mongoose.model("User", userSchema);
 export default User;

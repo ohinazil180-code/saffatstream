@@ -89,12 +89,16 @@ export function logout(_req, res) {
 }
 
 export async function onboard(req, res, next) {
-  const fields = ["fullName", "bio", "nativeLanguage", "learningLanguage", "location"];
+  const fields = ["fullName", "username", "bio", "nativeLanguage", "learningLanguage", "location"];
   const body = req.body || {};
   const profile = Object.fromEntries(fields.map((field) => [field, String(body[field] || "").trim()]));
+  profile.username = profile.username.toLowerCase();
   const missingFields = fields.filter((field) => !profile[field]);
   if (missingFields.length) {
     return res.status(400).json({ message: "Complete all profile fields", missingFields });
+  }
+  if (!/^[a-z0-9_]{3,24}$/.test(profile.username)) {
+    return res.status(400).json({ message: "Username must be 3–24 characters and use letters, numbers, or underscores" });
   }
   if (profile.fullName.length > 80 || profile.bio.length > 500 || profile.location.length > 100) {
     return res.status(400).json({ message: "One or more fields exceed the allowed length" });
@@ -107,13 +111,20 @@ export async function onboard(req, res, next) {
       { new: true, runValidators: true }
     );
     if (!updatedUser) return res.status(404).json({ message: "User not found" });
-    await upsertStreamUser({
-      id: String(updatedUser._id),
-      name: updatedUser.fullName,
-      image: updatedUser.profilePic || "",
-    });
+    try {
+      await upsertStreamUser({
+        id: String(updatedUser._id),
+        name: updatedUser.fullName,
+        image: updatedUser.profilePic || "",
+      });
+    } catch (streamError) {
+      console.error("Stream profile sync deferred:", streamError.message);
+    }
     return res.status(200).json({ success: true, user: updatedUser });
   } catch (error) {
+    if (error?.code === 11000 && (error?.keyPattern?.username || error?.keyValue?.username)) {
+      return res.status(409).json({ message: "That username is already taken" });
+    }
     return next(error);
   }
 }

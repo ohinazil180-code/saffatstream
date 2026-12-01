@@ -7,12 +7,19 @@ import {
   getOutgoingFriendReqs,
   getRecommendedUsers,
   sendFriendRequest,
+  uploadProfilePicture,
 } from "../controllers/user.controller.js";
 
 const router = express.Router();
 
 // apply auth middleware to all routes
 router.use(protectRoute);
+
+router.put(
+  "/profile-picture",
+  express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "5mb" }),
+  uploadProfilePicture
+);
 
 router.get("/", getRecommendedUsers);
 router.get("/friends", getMyFriends);

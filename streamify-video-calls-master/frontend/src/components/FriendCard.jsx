@@ -10,7 +10,10 @@ const FriendCard = ({ friend }) => {
           <div className="avatar size-12">
             <img src={friend.profilePic} alt={friend.fullName} />
           </div>
-          <h3 className="font-semibold truncate">{friend.fullName}</h3>
+          <div className="min-w-0">
+            <h3 className="truncate font-semibold">{friend.fullName}</h3>
+            {friend.username && <p className="truncate text-xs opacity-60">@{friend.username}</p>}
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-1.5 mb-3">

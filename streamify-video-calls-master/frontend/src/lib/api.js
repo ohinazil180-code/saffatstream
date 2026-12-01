@@ -29,6 +29,13 @@ export const completeOnboarding = async (userData) => {
   return response.data;
 };
 
+export async function uploadProfilePicture(file) {
+  const response = await axiosInstance.put("/users/profile-picture", file, {
+    headers: { "Content-Type": file.type },
+  });
+  return response.data;
+}
+
 export async function getUserFriends() {
   const response = await axiosInstance.get("/users/friends");
   return response.data;
