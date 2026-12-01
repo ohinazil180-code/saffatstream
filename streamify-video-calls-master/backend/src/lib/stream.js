@@ -41,6 +41,27 @@ export const createVideoCall = async (creator, peer) => {
   return callId;
 };
 
+export const createDirectMessageChannel = async (creator, peer) => {
+  const members = [creator, peer]
+    .map((user) => ({
+      id: String(user._id),
+      name: user.fullName,
+      image: user.profilePic || "",
+    }))
+    .sort((left, right) => left.id.localeCompare(right.id));
+  await getStreamClient().upsertUsers(members.map(({ id, name, image }) => ({ id, name, image })));
+
+  const channelId = members.map(({ id }) => id).join("-");
+  const channel = getStreamClient().chat.channel("messaging", channelId);
+  await channel.getOrCreate({
+    data: {
+      created_by_id: String(creator._id),
+      members: members.map(({ id }) => ({ user_id: id })),
+    },
+  });
+  return channelId;
+};
+
 export const createGroupChannel = async ({ creator, members, name }) => {
   const allMembers = [creator, ...members];
   const streamUsers = allMembers.map((user) => ({

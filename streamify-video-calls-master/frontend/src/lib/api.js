@@ -71,6 +71,11 @@ export async function getStreamToken() {
   return response.data;
 }
 
+export async function getDirectMessageChannel(friendId) {
+  const response = await axiosInstance.post(`/chat/direct/${friendId}`);
+  return response.data;
+}
+
 export async function createVideoCall(friendId) {
   const response = await axiosInstance.post(`/chat/call/${friendId}`);
   return response.data;

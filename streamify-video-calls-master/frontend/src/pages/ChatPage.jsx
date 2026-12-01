@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
 import { useQuery } from "@tanstack/react-query";
-import { createVideoCall, getStreamToken } from "../lib/api";
+import { createVideoCall, getDirectMessageChannel, getStreamToken } from "../lib/api";
 import {
   Channel,
   ChannelHeader,
@@ -68,10 +68,8 @@ const ChatPage = () => {
           );
         }
 
-        const channelId = [String(authUser._id), targetUserId].sort().join("-");
-        const activeChannel = client.channel("messaging", channelId, {
-          members: [String(authUser._id), targetUserId],
-        });
+        const { channelId } = await getDirectMessageChannel(targetUserId);
+        const activeChannel = client.channel("messaging", channelId);
         await activeChannel.watch();
         if (cancelled) return;
 

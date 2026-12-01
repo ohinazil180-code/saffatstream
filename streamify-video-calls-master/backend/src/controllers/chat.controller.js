@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import User from "../models/User.js";
-import { createGroupChannel, createGroupVideoCall, createVideoCall, generateStreamToken, upsertStreamUser } from "../lib/stream.js";
+import { createDirectMessageChannel, createGroupChannel, createGroupVideoCall, createVideoCall, generateStreamToken, upsertStreamUser } from "../lib/stream.js";
 
 export async function getStreamToken(req, res, next) {
   try {
@@ -11,6 +11,27 @@ export async function getStreamToken(req, res, next) {
     });
     const token = generateStreamToken(req.user._id);
     return res.status(200).json({ token });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getDirectMessageChannel(req, res, next) {
+  const friendId = String(req.params.friendId || "");
+  if (!mongoose.isValidObjectId(friendId)) {
+    return res.status(400).json({ message: "Invalid chat participant" });
+  }
+  if (!req.user.friends.some((id) => String(id) === friendId)) {
+    return res.status(403).json({ message: "Direct messages are available to friends only" });
+  }
+
+  try {
+    const friend = await User.findById(friendId).select("_id fullName profilePic isSuspended");
+    if (!friend || friend.isSuspended) {
+      return res.status(404).json({ message: "Chat participant not found" });
+    }
+    const channelId = await createDirectMessageChannel(req.user, friend);
+    return res.status(200).json({ channelId });
   } catch (error) {
     return next(error);
   }
