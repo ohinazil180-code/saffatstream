@@ -119,7 +119,7 @@ const ChatPage = () => {
   }
 
   return (
-    <div className="h-[calc(100dvh-4rem)] min-h-[32rem]">
+    <div className="h-[calc(100dvh-8rem)] min-h-[32rem] lg:h-[calc(100dvh-4rem)]">
       <Chat client={chatClient}>
         <Channel channel={channel}>
           <div className="relative flex h-full w-full flex-col">

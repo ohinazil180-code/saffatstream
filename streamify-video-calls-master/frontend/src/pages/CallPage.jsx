@@ -100,7 +100,7 @@ const CallPage = () => {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-base-300 p-3 sm:p-6">
       {client && call ? (
-        <div className="h-[min(92vh,900px)] w-full max-w-7xl overflow-hidden rounded-2xl">
+        <div className="h-[min(calc(100dvh-1.5rem),900px)] w-full max-w-7xl overflow-hidden rounded-2xl sm:h-[min(92dvh,900px)]">
           <StreamVideo client={client}>
             <StreamCall call={call}>
               <CallContent />

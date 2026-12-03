@@ -56,7 +56,7 @@ const GroupChatPage = () => {
   }
 
   return (
-    <div className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1600px] bg-base-100 p-3 sm:p-5 lg:p-6">
+    <div className="mx-auto min-h-[calc(100dvh-8rem)] w-full max-w-[1600px] bg-base-100 p-3 sm:p-5 lg:min-h-[calc(100dvh-4rem)] lg:p-6">
       <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary"><MessagesSquare className="size-4" /> Community</p>
@@ -91,7 +91,7 @@ const GroupChatContent = ({ authUser }) => {
   const toggleMember = (id) => setMemberIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
 
   return (
-    <div className="grid min-h-[min(72vh,760px)] overflow-hidden rounded-3xl border border-base-300 bg-base-200/40 shadow-sm md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid overflow-hidden rounded-3xl md:min-h-[min(72vh,760px)] border border-base-300 bg-base-200/40 shadow-sm md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)]">
       <aside className="flex min-h-52 flex-col border-b border-base-300 bg-base-200/80 md:min-h-0 md:border-b-0 md:border-r">
         <div className="flex items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
           <span className="text-sm font-semibold">Your groups</span>
