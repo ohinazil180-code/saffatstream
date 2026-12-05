@@ -15,6 +15,7 @@ import { Toaster } from "react-hot-toast";
 import { RefreshCw, ShipWheelIcon } from "lucide-react";
 
 import PageLoader from "./components/PageLoader.jsx";
+import PageErrorBoundary from "./components/PageErrorBoundary.jsx";
 import useAuthUser from "./hooks/useAuthUser.js";
 import Layout from "./components/Layout.jsx";
 import { useThemeStore } from "./store/useThemeStore.js";
@@ -118,7 +119,9 @@ const App = () => {
           element={
             isAuthenticated && isOnboarded ? (
               <Layout showSidebar={false}>
-                <ChatPage />
+                <PageErrorBoundary>
+                  <ChatPage />
+                </PageErrorBoundary>
               </Layout>
             ) : (
               <Navigate to={!isAuthenticated ? "/login" : "/onboarding"} />
